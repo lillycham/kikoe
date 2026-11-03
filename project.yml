@@ -18,6 +18,8 @@ settings:
     CODE_SIGN_IDENTITY: "-"
     CODE_SIGN_STYLE: Manual
     ENABLE_HARDENED_RUNTIME: NO
+    # The adapter copy phase writes into the bundle without declaring every file.
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
 
 targets:
   Kikoe:
@@ -26,6 +28,25 @@ targets:
     sources: [Sources/Kikoe]
     dependencies:
       - package: KikoeCore
+    postCompileScripts:
+      # The framework is not linked: /usr/bin/perl loads it, because perl holds the
+      # MediaRemote entitlement and kikoe does not. Build it first with
+      # `nix develop -c scripts/build-adapter.sh`.
+      - name: Copy mediaremote-adapter
+        script: |
+          set -euo pipefail
+          fw="$SRCROOT/build/adapter/MediaRemoteAdapter.framework"
+          src="$SRCROOT/vendor/mediaremote-adapter"
+          if [[ ! -d "$fw" ]]; then
+            echo "error: $fw is missing; run: nix develop -c scripts/build-adapter.sh"
+            exit 1
+          fi
+          dest="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"
+          mkdir -p "$dest"
+          rm -rf "$dest/MediaRemoteAdapter.framework"
+          ditto "$fw" "$dest/MediaRemoteAdapter.framework"
+          cp "$src/bin/mediaremote-adapter.pl" "$dest/"
+          cp "$src/LICENSE" "$dest/mediaremote-adapter-LICENSE.txt"
     info:
       path: Sources/Kikoe/Info.plist
       properties:

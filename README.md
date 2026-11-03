@@ -6,6 +6,8 @@ A fullscreen now-playing screen for macOS, with the colourmush shader
 ## Build
 
 ```sh
+git submodule update --init       # mediaremote-adapter, pinned
+nix develop -c scripts/build-adapter.sh
 nix develop -c xcodegen generate   # writes Kikoe.xcodeproj from project.yml
 xcodebuild -project Kikoe.xcodeproj -scheme Kikoe -derivedDataPath build build
 open build/Build/Products/Debug/Kikoe.app
