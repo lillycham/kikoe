@@ -17,5 +17,5 @@ Run: `swift test --package-path Packages/KikoeCore` (add `--filter PaletteFadeTe
 - [x] Wire `PaletteFade` into `MushView` (drop an image, or `--args -KikoeDemoFolder <dir>`)
 - [x] Now-playing source: mediaremote-adapter on macOS (build it first: `nix develop -c scripts/build-adapter.sh`)
 - [x] Track info and controls over the mush (side layout)
-- [ ] Hide the cursor when idle in fullscreen
+- [x] Hide the cursor and controls when idle; space, ← and → as shortcuts
 - [ ] Linux (omoide): MPRIS, following playerctld

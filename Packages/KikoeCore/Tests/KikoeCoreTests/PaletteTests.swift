@@ -79,3 +79,19 @@ func near(_ lab: Lab, _ rgb: RGB) -> Bool {
         #expect(abs(score(population: 10, lab: Lab(0.5, 0, 0)) - 3.5) < 1e-4)
     }
 }
+
+@Suite struct LightnessTests {
+    @Test func blackAndWhiteAreTheEnds() {
+        #expect(lightness(of: Array(repeating: rgbToOklab(RGB(0, 0, 0)), count: 5)) < 1e-4)
+        #expect(abs(lightness(of: Array(repeating: rgbToOklab(RGB(255, 255, 255)), count: 5)) - 1) < 1e-3)
+    }
+
+    @Test func theDominantColourCountsMore() {
+        let dark = Lab(0.2, 0, 0), light = Lab(0.9, 0, 0)
+        #expect(lightness(of: [light, dark, dark, dark, dark]) > lightness(of: [dark, dark, dark, dark, light]))
+    }
+
+    @Test func emptyIsDark() {
+        #expect(lightness(of: []) == 0)
+    }
+}

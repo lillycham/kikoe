@@ -6,6 +6,12 @@ import SwiftUI
 /// the right, like Apple Music's full player.
 struct NowPlayingOverlay: View {
     var nowPlaying: NowPlaying
+    /// False while the pointer is idle. The controls fade but keep their space,
+    /// so the titles do not jump.
+    var controlsVisible = true
+    /// 0–1: how much the white text needs help over a light palette. It firms up the
+    /// text's own shadow and the second line; the mush behind is left alone.
+    var textHelp = 0.0
 
     var body: some View {
         GeometryReader { geo in
@@ -13,11 +19,18 @@ struct NowPlayingOverlay: View {
             HStack(spacing: art * 0.18) {
                 Artwork(data: nowPlaying.artwork, side: art)
                 VStack(alignment: .leading, spacing: 18) {
-                    Titles(nowPlaying: nowPlaying)
-                    Scrubber(nowPlaying: nowPlaying)
-                    Controls(playing: nowPlaying.playing, size: 30)
+                    Titles(nowPlaying: nowPlaying, textHelp: textHelp)
+                    VStack(alignment: .leading, spacing: 18) {
+                        Scrubber(nowPlaying: nowPlaying, textHelp: textHelp)
+                        Controls(playing: nowPlaying.playing, size: 30)
+                    }
+                    .opacity(controlsVisible ? 1 : 0)
+                    .allowsHitTesting(controlsVisible)
+                    .animation(.easeInOut(duration: controlsVisible ? 0.2 : 0.8), value: controlsVisible)
                 }
                 .frame(width: art * 1.1)
+                // A tight edge, like subtitles, not a blob.
+                .shadow(color: .black.opacity(0.5 * textHelp), radius: 2, y: 1)
             }
             .frame(width: geo.size.width, height: geo.size.height)
         }
@@ -48,6 +61,7 @@ private struct Artwork: View {
 
 private struct Titles: View {
     var nowPlaying: NowPlaying
+    var textHelp: Double
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -55,7 +69,7 @@ private struct Titles: View {
                 .font(.system(size: 28, weight: .bold))
             Text([nowPlaying.artist, nowPlaying.album].compactMap { $0 }.joined(separator: " — "))
                 .font(.system(size: 18, weight: .medium))
-                .opacity(0.7)
+                .opacity(0.7 + 0.2 * textHelp)
         }
         .lineLimit(1)
     }
@@ -64,6 +78,7 @@ private struct Titles: View {
 /// The position bar. Only this view redraws as time passes.
 private struct Scrubber: View {
     var nowPlaying: NowPlaying
+    var textHelp: Double
     /// While dragging: the fraction under the pointer.
     @State private var dragging: Double?
 
@@ -75,7 +90,7 @@ private struct Scrubber: View {
             VStack(spacing: 6) {
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
-                        Capsule().fill(.white.opacity(0.25))
+                        Capsule().fill(.white.opacity(0.25 + 0.2 * textHelp))
                         Capsule().fill(.white.opacity(0.9)).frame(width: geo.size.width * fraction)
                     }
                     .contentShape(Rectangle())
@@ -93,7 +108,7 @@ private struct Scrubber: View {
                     Text("-" + clock(duration - fraction * duration))
                 }
                 .font(.system(size: 12, weight: .medium).monospacedDigit())
-                .opacity(0.6)
+                .opacity(0.6 + 0.3 * textHelp)
             }
             .opacity(duration > 0 ? 1 : 0)
         }

@@ -116,3 +116,12 @@ public func palette(
     let colours = picked.map(\.lab)
     return (0..<count).map { colours[$0 % colours.count] }
 }
+
+/// How light the mush looks overall, 0–1: the OKLab lightness of the colours, weighted
+/// as Mush.metal weights them (the dominant colour gets more of the screen).
+public func lightness(of palette: [Lab]) -> Float {
+    let weights = palette.indices.map { 1.35 - 0.12 * Float($0) }
+    let total = weights.reduce(0, +)
+    guard total > 0 else { return 0 }
+    return zip(palette, weights).map { $0.l * $1 }.reduce(0, +) / total
+}

@@ -15,16 +15,56 @@ struct ContentView: View {
     /// Seconds each demo image stays before the next fade starts.
     private let demoInterval: Duration = .seconds(8)
 
+    /// Like Apple Music's full player: after a while with no pointer movement, the
+    /// controls fade and the cursor hides, and the artwork and titles stay.
+    private let idleAfter: Duration = .seconds(3)
+    @State private var lastMove = Date.now
+    @State private var idle = false
+    @State private var pointerInside = false
+    @FocusState private var focused: Bool
+
+    /// How much the white text needs help: 0 for a dark or mid palette, rising to 1
+    /// for a very light one. Only the text changes; the mush is never dimmed.
+    private var textHelp: Double {
+        Double(min(max((lightness(of: fade.to) - 0.55) / 0.3, 0), 1))
+    }
+
     var body: some View {
         ZStack {
             MushView(fade: fade)
             if let nowPlaying {
-                NowPlayingOverlay(nowPlaying: nowPlaying)
+                NowPlayingOverlay(nowPlaying: nowPlaying, controlsVisible: !idle, textHelp: textHelp)
                     .transition(.opacity)
             }
         }
+        // Same length as the palette fade, so the help arrives with the colours.
+        .animation(.easeInOut(duration: 1.2), value: textHelp)
         .animation(.easeInOut(duration: 0.6), value: nowPlaying == nil)
-            .dropDestination(for: URL.self) { urls, _ in
+        .onContinuousHover { phase in
+            switch phase {
+            case .active:
+                pointerInside = true
+                lastMove = .now
+                idle = false
+            case .ended:
+                pointerInside = false
+            }
+        }
+        // Restarts on every move, so it only finishes after `idleAfter` of stillness.
+        .task(id: lastMove) {
+            try? await Task.sleep(for: idleAfter)
+            guard !Task.isCancelled else { return }
+            idle = true
+            if pointerInside { NSCursor.setHiddenUntilMouseMoves(true) }
+        }
+        // With the controls hidden most of the time, the keyboard does the same jobs.
+        .focusable()
+        .focusEffectDisabled()
+        .focused($focused)
+        .onAppear { focused = true }
+        .onKeyPress(.space) { Adapter.send(.togglePlayPause); return .handled }
+        .onKeyPress(.leftArrow) { Adapter.send(.previous); return .handled }
+        .onKeyPress(.rightArrow) { Adapter.send(.next); return .handled }            .dropDestination(for: URL.self) { urls, _ in
                 guard let url = urls.first, let data = try? Data(contentsOf: url) else { return false }
                 Task { await show(data) }
                 return true
