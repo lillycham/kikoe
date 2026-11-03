@@ -1,0 +1,10 @@
+{"type":"data","diff":false,"payload":{}}
+{"type":"data","diff":false,"payload":{"playbackRate":1,"timestampEpochMicros":1793683942855511,"album":"Violator (Deluxe)","mediaType":"kMRMediaRemoteNowPlayingInfoTypeAudio","trackNumber":6,"elapsedTimeMicros":151884000,"playing":true,"bundleIdentifier":"com.spotify.client","processIdentifier":44090,"title":"Enjoy the Silence","totalDiscCount":1,"totalTrackCount":0,"artworkMimeType":"image/jpeg","durationMicros":372826000,"artist":"Depeche Mode","contentItemIdentifier":"596023D6-43B7-441F-B668-CC02ED7D249E"}}
+{"type":"data","diff":true,"payload":{"artworkData":"Zml4dHVyZSBhcnR3b3JrIGxhdGUgNDg4NjA="}}
+{"type":"data","diff":true,"payload":{"playing":false}}
+{"type":"data","diff":true,"payload":{"elapsedTimeMicros":157508000,"playbackRate":null,"timestampEpochMicros":1793683948484428,"contentItemIdentifier":"9F4E63B0-091F-412F-9BBA-FE902AC21F88"}}
+{"type":"data","diff":true,"payload":{"timestampEpochMicros":1793683951027979,"elapsedTimeMicros":219217000,"contentItemIdentifier":"9463AD0A-4097-4607-88C8-B859DA01C3FD"}}
+{"type":"data","diff":true,"payload":{"playing":true}}
+{"type":"data","diff":true,"payload":{"timestampEpochMicros":1793683952694383,"contentItemIdentifier":"4AD99D97-6074-4016-8FA8-431EFC210F90","playbackRate":1}}
+{"type":"data","diff":true,"payload":{"timestampEpochMicros":1793683957456541,"elapsedTimeMicros":183156000,"contentItemIdentifier":"D0DD3128-D247-4251-B491-CB1B93719ED1"}}
+{"type":"data","diff":false,"payload":{"playbackRate":1,"timestampEpochMicros":1793683960887086,"album":"A Flock of Seagulls","mediaType":"kMRMediaRemoteNowPlayingInfoTypeAudio","trackNumber":1,"elapsedTimeMicros":0,"playing":true,"bundleIdentifier":"com.spotify.client","processIdentifier":44090,"artworkData":"Zml4dHVyZSBhcnR3b3JrIEkgUmFuIChTbyBGYXIgQXdheSkgMTY1ODAw","title":"I Ran (So Far Away)","totalDiscCount":1,"totalTrackCount":10,"artworkMimeType":"image/jpeg","artist":"A Flock Of Seagulls","contentItemIdentifier":"15AD7FB4-2F1B-43A2-AB30-0B0A0CFE2E86","durationMicros":304280000}}

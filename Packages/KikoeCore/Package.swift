@@ -7,6 +7,10 @@ let package = Package(
     products: [.library(name: "KikoeCore", targets: ["KikoeCore"])],
     targets: [
         .target(name: "KikoeCore"),
-        .testTarget(name: "KikoeCoreTests", dependencies: ["KikoeCore"]),
+        .testTarget(
+            name: "KikoeCoreTests", dependencies: ["KikoeCore"],
+            // stream.jsonl: a real `mediaremote-adapter stream --micros` capture (pause,
+            // scrub, resume, skip), with artwork replaced by short base64 markers.
+            resources: [.copy("Fixtures")]),
     ]
 )

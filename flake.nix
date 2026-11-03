@@ -11,9 +11,13 @@
     in
     {
       # Swift, Metal and xcodebuild come from the system Xcode on purpose.
-      # mkShellNoCC keeps Nix's clang and SDK variables out of the way of xcodebuild.
+      # mkShellNoCC keeps Nix's clang and SDK variables out of the way of xcodebuild,
+      # and lets cmake find Apple's clang for the mediaremote-adapter framework.
       devShells.${system}.default = pkgs.mkShellNoCC {
-        packages = [ pkgs.xcodegen ];
+        packages = [
+          pkgs.xcodegen
+          pkgs.cmake
+        ];
       };
     };
 }
