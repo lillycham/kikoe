@@ -5,7 +5,7 @@ import SwiftUI
 struct KikoeApp: App {
     var body: some Scene {
         WindowGroup {
-            MushView(palette: DemoPalette.dusk)
+            ContentView()
                 .ignoresSafeArea()
                 .frame(minWidth: 480, minHeight: 320)
         }
@@ -13,7 +13,7 @@ struct KikoeApp: App {
     }
 }
 
-/// Stand-in palettes until the palette extraction and the now-playing source exist.
+/// The palette shown before any artwork arrives.
 enum DemoPalette {
     /// OKLab triples, most dominant first.
     static let dusk: [Lab] = [

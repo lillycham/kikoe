@@ -1,4 +1,6 @@
 import CoreGraphics
+import Foundation
+import ImageIO
 
 /// RGBA pixels, 8 bits a channel, row by row. Like the DOM's `ImageData`, so
 /// palette code can be tested without decoding an image.
@@ -43,5 +45,20 @@ extension Pixels {
         }
         guard drawn else { return nil }
         self.init(data: data, width: width, height: height)
+    }
+
+    /// Decodes encoded image bytes (JPEG, PNG, …), such as the artwork a now-playing
+    /// source sends. ImageIO decodes straight to a small thumbnail, so a 3000px cover
+    /// is never decoded at full size.
+    public init?(imageData: Data, sampleSize: Int = 64) {
+        let options = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: sampleSize * 4,
+        ] as CFDictionary
+        guard let source = CGImageSourceCreateWithData(imageData as CFData, nil),
+              let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options)
+        else { return nil }
+        self.init(image: image, sampleSize: sampleSize)
     }
 }

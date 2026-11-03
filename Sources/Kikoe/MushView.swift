@@ -3,8 +3,9 @@ import SwiftUI
 
 /// The animated colour mush, drawn by the `mush` stitchable shader in Mush.metal.
 struct MushView: View {
-    /// Five OKLab colours, most dominant first.
-    var palette: [Lab]
+    /// The palette over time: five OKLab colours, most dominant first.
+    /// Times are `Date.timeIntervalSinceReferenceDate`.
+    var fade: PaletteFade
     /// The calm settings from lillycham.com; colourmush's own defaults are 1 and 1.
     var speed: Double = 0.5
     var intensity: Float = 0.01
@@ -21,6 +22,9 @@ struct MushView: View {
             let time = reduceMotion
                 ? Self.stillTime
                 : Self.stillTime + context.date.timeIntervalSince(start) * speed
+            // With reduced motion the timeline is paused, so snap to the new palette
+            // as colourmush does.
+            let palette = reduceMotion ? fade.to : fade.value(at: context.date.timeIntervalSinceReferenceDate)
             GeometryReader { geo in
                 Rectangle()
                     .colorEffect(ShaderLibrary.mush(
