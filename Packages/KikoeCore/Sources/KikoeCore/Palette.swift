@@ -1,3 +1,5 @@
+import simd
+
 /// Tuning shared with colourmush's src/extract/palette.ts.
 enum PaletteTuning {
     /// Pixels with alpha below this are ignored.
@@ -14,7 +16,8 @@ enum PaletteTuning {
 /// its chroma, so that a vivid minority beats a large muddy grey.
 /// colourmush: `population * (0.35 + min(chroma, 0.2) / 0.2)`.
 func score(population: Int, lab: Lab) -> Float {
-    0 // TODO
+    let chroma = simd_length(SIMD2(lab.a, lab.b))
+    return Float(population) * (0.35 + min(chroma, 0.2) / 0.2)
 }
 
 /// The dominant colours of an image as OKLab, most dominant first.
@@ -28,6 +31,96 @@ func score(population: Int, lab: Lab) -> Float {
 ///    No opaque pixels at all gives `count` copies of the fallback grey.
 ///
 /// Always returns exactly `count` colours.
-public func palette(from pixels: Pixels, count: Int = 5, seed: UInt64 = 1) -> [Lab] {
-    [] // TODO
+public func palette(
+    from pixels: Pixels,
+    count: Int = 5,
+    seed: UInt64 = 1
+) -> [Lab] {
+    guard count > 0 else { return [] }
+
+    var points: [Lab] = []
+    points.reserveCapacity(pixels.data.count / 4)
+
+    let data = pixels.data
+
+    for i in stride(from: 0, through: data.count - 4, by: 4) {
+        guard data[i + 3] >= PaletteTuning.minAlpha else {
+            continue
+        }
+
+        let rgb = RGB(data[i], data[i + 1], data[i + 2])
+        points.append(rgbToOklab(rgb))
+    }
+
+    guard !points.isEmpty else {
+        return Array(
+            repeating: rgbToOklab(PaletteTuning.fallback),
+            count: count
+        )
+    }
+
+    let result = kmeans(
+        points,
+        k: count * PaletteTuning.overcluster,
+        seed: seed
+    )
+
+    struct Cluster {
+        let lab: Lab
+        let population: Int
+        let score: Float
+        let index: Int
+    }
+
+    let clusters = result.centroids.indices.compactMap { i -> Cluster? in
+        let population = result.counts[i]
+        guard population > 0 else { return nil }
+
+        let lab = result.centroids[i]
+
+        return Cluster(
+            lab: lab,
+            population: population,
+            score: score(population: population, lab: lab),
+            index: i
+        )
+    }
+    .sorted { $0.score > $1.score }
+
+    var picked: [Cluster] = []
+    picked.reserveCapacity(count)
+
+    let minDistanceSquared =
+        PaletteTuning.minSeparation * PaletteTuning.minSeparation
+
+    for cluster in clusters {
+        guard picked.count < count else { break }
+
+        let separated = picked.allSatisfy {
+            simd_length_squared($0.lab - cluster.lab) >= minDistanceSquared
+        }
+
+        if separated {
+            picked.append(cluster)
+        }
+    }
+
+    for cluster in clusters {
+        guard picked.count < count else { break }
+
+        if !picked.contains(where: { $0.index == cluster.index }) {
+            picked.append(cluster)
+        }
+    }
+
+    let colours = picked.map(\.lab)
+
+    guard !colours.isEmpty else {
+        return Array(
+            repeating: rgbToOklab(PaletteTuning.fallback),
+            count: count
+        )
+    }
+
+    return (0..<count).map { colours[$0 % colours.count] }
 }

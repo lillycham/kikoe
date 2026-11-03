@@ -9,7 +9,8 @@ public struct Pixels: Sendable {
     public var height: Int
 
     public init(data: [UInt8], width: Int, height: Int) {
-        precondition(data.count == width * height * 4, "Pixels: data is not width * height * 4 bytes")
+        precondition(
+            data.count == width * height * 4, "Pixels: data is not width * height * 4 bytes")
         self.data = data
         self.width = width
         self.height = height
@@ -29,11 +30,13 @@ extension Pixels {
         let drawn = data.withUnsafeMutableBytes { buffer -> Bool in
             // CoreGraphics only draws premultiplied RGBA. Artwork is almost always
             // opaque, where premultiplied and straight alpha are the same.
-            guard let ctx = CGContext(
-                data: buffer.baseAddress, width: width, height: height,
-                bitsPerComponent: 8, bytesPerRow: width * 4, space: space,
-                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-            ) else { return false }
+            guard
+                let ctx = CGContext(
+                    data: buffer.baseAddress, width: width, height: height,
+                    bitsPerComponent: 8, bytesPerRow: width * 4, space: space,
+                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+                )
+            else { return false }
             ctx.interpolationQuality = .medium
             ctx.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
             return true

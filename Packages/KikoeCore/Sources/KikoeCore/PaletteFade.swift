@@ -23,22 +23,40 @@ public struct PaletteFade: Sendable {
     /// The palette at time `t`: `from` before the start, `to` after the end, and an
     /// eased blend between. A duration of 0 or less snaps to `to`.
     public func value(at t: Double) -> [Lab] {
-        [] // TODO
+        guard duration > 0 else { return to }
+        guard t > start else { return from }
+        guard t < start + duration else { return to }
+
+        let k = Float(smoothstep((t - start) / duration))
+
+        return zip(from, to).map { a, b in
+            a + (b - a) * k
+        }
     }
 
     /// A new fade towards `palette` that starts at `t` from wherever this one is at `t`,
     /// so a track change in the middle of a fade does not jump.
-    public func retargeted(to palette: [Lab], at t: Double, duration: Double = 1.2) -> PaletteFade {
-        self // TODO
+    public func retargeted(
+        to palette: [Lab],
+        at t: Double,
+        duration: Double = 1.2
+    ) -> PaletteFade {
+        PaletteFade(
+            from: value(at: t),
+            to: palette,
+            start: t,
+            duration: duration
+        )
     }
 
     /// True once the fade has reached `to`, so the caller can stop asking each frame.
     public func isFinished(at t: Double) -> Bool {
-        false // TODO
+        duration <= 0 || t >= start + duration
     }
 }
 
 /// The easing curve: 3k² − 2k³ for k clamped to 0–1. Flat at both ends.
 func smoothstep(_ k: Double) -> Double {
-    0 // TODO
+    let k = min(1, max(0, k))
+    return k * k * (3 - 2 * k)
 }

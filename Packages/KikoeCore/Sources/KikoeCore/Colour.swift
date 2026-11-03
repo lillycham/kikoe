@@ -4,6 +4,12 @@
 /// operations, and so that it goes to the shader as a `float3` with no conversion.
 public typealias Lab = SIMD3<Float>
 
+extension SIMD3 where Scalar == Float {
+    public var l: Float { x }
+    public var a: Float { y }
+    public var b: Float { z }
+}
+
 /// An sRGB colour, each channel 0–255.
 public struct RGB: Hashable, Sendable {
     public var r: UInt8
