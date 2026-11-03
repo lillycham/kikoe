@@ -9,6 +9,7 @@ public struct PaletteFade: Sendable {
     public var duration: Double
 
     public init(from: [Lab], to: [Lab], start: Double, duration: Double) {
+        precondition(from.count == to.count, "PaletteFade: palettes differ in length")
         self.from = from
         self.to = to
         self.start = start

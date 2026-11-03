@@ -16,8 +16,7 @@ enum PaletteTuning {
 /// its chroma, so that a vivid minority beats a large muddy grey.
 /// colourmush: `population * (0.35 + min(chroma, 0.2) / 0.2)`.
 func score(population: Int, lab: Lab) -> Float {
-    let chroma = simd_length(SIMD2(lab.a, lab.b))
-    return Float(population) * (0.35 + min(chroma, 0.2) / 0.2)
+    Float(population) * (0.35 + min(chroma(lab), 0.2) / 0.2)
 }
 
 /// The dominant colours of an image as OKLab, most dominant first.
@@ -113,14 +112,7 @@ public func palette(
         }
     }
 
+    // Non-empty: there were opaque points, so at least one cluster has a population.
     let colours = picked.map(\.lab)
-
-    guard !colours.isEmpty else {
-        return Array(
-            repeating: rgbToOklab(PaletteTuning.fallback),
-            count: count
-        )
-    }
-
     return (0..<count).map { colours[$0 % colours.count] }
 }

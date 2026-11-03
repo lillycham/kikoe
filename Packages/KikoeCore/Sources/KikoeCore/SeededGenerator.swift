@@ -20,7 +20,4 @@ public struct SeededGenerator: RandomNumberGenerator, Sendable {
         z = (z ^ (z >> 27)) &* 0x94d0_49bb_1331_11eb
         return z ^ (z >> 31)
     }
-    mutating func nextFloat() -> Float64 {
-        Float64(next() >> 11) * 0x1.0p-53
-    }
 }

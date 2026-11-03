@@ -67,7 +67,7 @@ public func kmeans(
             continue
         }
 
-        let threshold = rng.nextFloat() * total
+        let threshold = Double.random(in: 0..<1, using: &rng) * total
 
         var cumulative = 0.0
         var selected = n - 1
@@ -86,7 +86,6 @@ public func kmeans(
     // MARK: - Lloyd's iterations
 
     var assignments = [Int](repeating: -1, count: n)
-    var counts = [Int](repeating: 0, count: k)
 
     for _ in 0..<max(0, maxIterations) {
         var sums = [Lab](repeating: .zero, count: k)
@@ -115,33 +114,11 @@ public func kmeans(
             newCounts[nearest] += 1
         }
 
-        // Update centroids.
-        for j in 0..<k {
-            if newCounts[j] > 0 {
-                centroids[j] = sums[j] / Float(newCounts[j])
-            } else {
-                // Reseed empty clusters using a distant point.
-                var farthest = 0
-                var maxDistance: Float = -.infinity
-
-                for i in 0..<n {
-                    let d = distanceSquared(
-                        points[i],
-                        centroids[assignments[i]]
-                    )
-
-                    if d > maxDistance {
-                        maxDistance = d
-                        farthest = i
-                    }
-                }
-
-                centroids[j] = points[farthest]
-                changed = true
-            }
+        // Update centroids. An empty cluster keeps its old centre: artwork often has
+        // fewer distinct colours than k, and palette() drops empty clusters anyway.
+        for j in 0..<k where newCounts[j] > 0 {
+            centroids[j] = sums[j] / Float(newCounts[j])
         }
-
-        counts = newCounts
 
         if !changed {
             break
@@ -149,7 +126,7 @@ public func kmeans(
     }
 
     // Recompute final counts against the final centroids.
-    counts = [Int](repeating: 0, count: k)
+    var counts = [Int](repeating: 0, count: k)
 
     for point in points {
         var nearest = 0
