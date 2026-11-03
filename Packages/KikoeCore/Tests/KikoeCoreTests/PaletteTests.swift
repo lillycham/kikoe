@@ -76,7 +76,23 @@ func near(_ lab: Lab, _ rgb: RGB) -> Bool {
         #expect(score(population: 100, lab: vivid) > score(population: 100, lab: grey))
         // Above chroma 0.2 the boost stops growing.
         #expect(score(population: 10, lab: Lab(0.6, 0.3, 0)) == score(population: 10, lab: Lab(0.6, 0.4, 0)))
-        #expect(abs(score(population: 10, lab: Lab(0.5, 0, 0)) - 3.5) < 1e-4)
+        // A grey of 100 pixels: √100 × 0.35.
+        #expect(abs(score(population: 100, lab: Lab(0.5, 0, 0)) - 3.5) < 1e-4)
+    }
+
+    @Test func scoreGrowsWithTheRootOfPopulation() {
+        let lab = Lab(0.6, 0.2, 0)
+        #expect(abs(score(population: 400, lab: lab) / score(population: 100, lab: lab) - 2) < 1e-4)
+    }
+
+    @Test func aSmallAccentBeatsMoreShadesOfTheMainHue() {
+        // Lots of close pinks (about 0.08 apart: past the old 0.06 gate, well inside the
+        // 0.3 reach) and a little cyan. The old rule gave three pinks.
+        let accent = RGB(40, 200, 230)
+        let colours = palette(
+            from: image([(RGB(240, 80, 160), 400), (RGB(215, 60, 140), 300), (RGB(250, 120, 185), 300), (accent, 60)]),
+            count: 3)
+        #expect(colours.contains { near($0, accent) })
     }
 }
 
