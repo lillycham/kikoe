@@ -16,7 +16,14 @@ struct ContentView: View {
     private let demoInterval: Duration = .seconds(8)
 
     var body: some View {
-        MushView(fade: fade)
+        ZStack {
+            MushView(fade: fade)
+            if let nowPlaying {
+                NowPlayingOverlay(nowPlaying: nowPlaying)
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: 0.6), value: nowPlaying == nil)
             .dropDestination(for: URL.self) { urls, _ in
                 guard let url = urls.first, let data = try? Data(contentsOf: url) else { return false }
                 Task { await show(data) }

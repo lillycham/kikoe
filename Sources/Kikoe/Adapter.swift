@@ -12,6 +12,51 @@ enum Adapter {
     private static var script: URL? { Bundle.main.url(forResource: "mediaremote-adapter", withExtension: "pl") }
     private static var framework: URL? { Bundle.main.url(forResource: "MediaRemoteAdapter", withExtension: "framework") }
 
+    /// What kikoe can ask the player to do. The ids are MediaRemote's (src/private/MediaRemote.h).
+    enum Command: Sendable {
+        case togglePlayPause, next, previous
+        /// Seconds from the start of the track.
+        case seek(Double)
+
+        var arguments: [String] {
+            switch self {
+            case .togglePlayPause: ["send", "2"]
+            case .next: ["send", "4"]
+            case .previous: ["send", "5"]
+            case .seek(let seconds): ["seek", String(Int((max(0, seconds) * 1_000_000).rounded()))]
+            }
+        }
+    }
+
+    /// Sends one command in a short-lived adapter process. The stream reports the result.
+    static func send(_ command: Command) {
+        guard let script, let framework else { return }
+        let process = Process()
+        process.executableURL = perl
+        process.arguments = [script.path, framework.path] + command.arguments
+        process.terminationHandler = { p in
+            if p.terminationStatus != 0 {
+                log.error("adapter \(command.arguments.joined(separator: " "), privacy: .public) failed: \(p.terminationStatus)")
+            }
+        }
+        do { try process.run() } catch {
+            log.error("cannot send \(command.arguments.joined(separator: " "), privacy: .public): \(error.localizedDescription, privacy: .public)")
+        }
+    }
+
+    /// Runs the adapter (`$2…`) and stops it when kikoe (pid `$1`) is gone. A child process
+    /// outlives its parent, and willTerminate only covers a normal quit, not SIGTERM,
+    /// force quit or a crash. The adapter only writes when the state changes, so it
+    /// would not notice a closed pipe for a long time on its own.
+    private static let watchdog = """
+        parent=$1; shift
+        "$@" & child=$!
+        trap 'kill "$child" 2>/dev/null; exit 0' TERM INT
+        while kill -0 "$parent" 2>/dev/null && kill -0 "$child" 2>/dev/null; do sleep 1; done
+        kill "$child" 2>/dev/null
+        wait "$child"
+        """
+
     /// The now-playing state each time it changes; nil while nothing plays.
     /// The adapter process lives as long as the stream: cancel the consuming task to stop it.
     static func nowPlaying() -> AsyncStream<NowPlaying?> {
@@ -22,8 +67,9 @@ enum Adapter {
                 return
             }
             let process = Process()
-            process.executableURL = perl
-            process.arguments = [script.path, framework.path, "stream", "--micros", "--debounce=100"]
+            process.executableURL = URL(fileURLWithPath: "/bin/sh")
+            process.arguments = ["-c", watchdog, "watchdog", String(getpid()),
+                                 perl.path, script.path, framework.path, "stream", "--micros", "--debounce=100"]
             let out = Pipe()
             let err = Pipe()
             process.standardOutput = out
